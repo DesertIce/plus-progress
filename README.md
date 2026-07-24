@@ -65,6 +65,18 @@ Example:
 https://desertice.github.io/plus-progress/?channel=somechannel
 ```
 
+### Text-only mode
+
+Append `&style=text` for a transparent, text-only source:
+
+```text
+https://desertice.github.io/plus-progress/?channel=somechannel&style=text
+```
+
+This mode displays only the current value and goal, such as `52 / 100`. It
+remains blank while loading and whenever no valid live or cached progress is
+available. Values above the goal remain uncapped, such as `115 / 100`.
+
 ## Local preview
 
 Run a static server from the project root:

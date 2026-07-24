@@ -2,9 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-import { createDomRenderer, createOverlayController, formatUpdatedAt, formatUtcMonth } from '../site/app.js';
+import * as app from '../site/app.js';
 import { cacheKeyForChannel, createProgressResult, serializeCache } from '../site/progress.js';
 import { TwitchApiError } from '../site/twitch-api.js';
+
+const {
+  createDomRenderer,
+  createOverlayController,
+  formatUpdatedAt,
+  formatUtcMonth,
+} = app;
 
 const NOW = new Date('2026-07-22T12:34:56Z');
 const appSource = await readFile(new URL('../site/app.js', import.meta.url), 'utf8');
@@ -51,6 +58,24 @@ function controller(overrides = {}) {
     ...overrides,
   });
   return { instance, states, scheduled, api };
+}
+
+function rendererElements() {
+  const ids = [
+    'overlay', 'progress-view', 'message-view', 'month-label', 'score', 'points-current',
+    'points-target', 'progress-rail', 'status-text', 'updated-text', 'message-title',
+    'message-body', 'refresh-button',
+  ];
+  return Object.fromEntries(ids.map((id) => [id, {
+    id,
+    hidden: false,
+    textContent: '',
+    dataset: {},
+    attributes: {},
+    style: { values: {}, setProperty(name, value) { this.values[name] = value; } },
+    addEventListener() {},
+    setAttribute(name, value) { this.attributes[name] = String(value); },
+  }]));
 }
 
 test('start loads immediately, caches success, and resolves the channel only once', async () => {
@@ -224,20 +249,31 @@ test('display labels omit the goal timezone and show relative update minutes', (
   );
 });
 
+test('only the text display style opts out of the default overlay', () => {
+  assert.equal(app.normalizeDisplayStyle?.('text'), 'text');
+  assert.equal(app.normalizeDisplayStyle?.(null), 'default');
+  assert.equal(app.normalizeDisplayStyle?.('TEXT'), 'default');
+  assert.equal(app.normalizeDisplayStyle?.('unknown'), 'default');
+});
+
+test('bootstrap passes the text query style to the renderer', () => {
+  const elements = rendererElements();
+  const controller = app.bootstrapOverlay(
+    {
+      location: { search: '?style=text' },
+      localStorage: memoryStorage(),
+      addEventListener() {},
+    },
+    { getElementById: (id) => elements[id] },
+  );
+
+  assert.equal(elements.overlay.dataset.style, 'text');
+  assert.equal(elements.overlay.hidden, true);
+  controller.stop();
+});
+
 test('DOM renderer exposes accessible progress and switches to error states safely', () => {
-  const ids = [
-    'overlay', 'progress-view', 'message-view', 'month-label', 'points-current', 'points-target',
-    'progress-rail', 'status-text', 'updated-text', 'message-title', 'message-body', 'refresh-button',
-  ];
-  const elements = Object.fromEntries(ids.map((id) => [id, {
-    id,
-    hidden: false,
-    textContent: '',
-    dataset: {},
-    attributes: {},
-    style: { values: {}, setProperty(name, value) { this.values[name] = value; } },
-    setAttribute(name, value) { this.attributes[name] = String(value); },
-  }]));
+  const elements = rendererElements();
   let displayedNow = new Date(NOW);
   const relativeUpdates = [];
   const cancelledRelativeUpdates = [];
@@ -262,6 +298,7 @@ test('DOM renderer exposes accessible progress and switches to error states safe
   assert.equal(elements['progress-view'].hidden, false);
   assert.equal(elements['message-view'].hidden, true);
   assert.equal(elements['points-current'].textContent, '52');
+  assert.equal(elements.score.attributes['aria-label'], undefined);
   assert.equal(elements.overlay.style.values['--progress'], '52%');
   assert.equal(elements['progress-rail'].attributes['aria-valuenow'], '52');
   assert.equal(elements['progress-rail'].attributes['aria-valuetext'], '52 of 100 points');
@@ -315,6 +352,54 @@ test('DOM renderer exposes accessible progress and switches to error states safe
   assert.equal(elements['message-body'].textContent, '<unsafe details>');
   assert.equal(elements['refresh-button'].hidden, false);
   assert.deepEqual(cancelledRelativeUpdates, [1, 2]);
+});
+
+test('text renderer shows only valid numeric progress and blanks non-progress states', () => {
+  const elements = rendererElements();
+  const render = createDomRenderer(
+    { getElementById: (id) => elements[id] },
+    {
+      displayStyle: 'text',
+      scheduleRelativeUpdate: () => 1,
+      cancelRelativeUpdate: () => {},
+    },
+  );
+
+  for (const kind of [
+    'loading',
+    'missing_channel',
+    'channel_not_found',
+    'widget_unavailable',
+    'plus_status_null',
+    'unknown_widget_setting',
+    'error',
+  ]) {
+    render({ kind });
+    assert.equal(elements.overlay.hidden, true, `${kind} must be blank`);
+  }
+
+  render({
+    kind: 'completed',
+    data: createProgressResult({
+      channel: 'somechannel',
+      program: program({ subPoints: [{ year: 2026, month: 7, count: 135, updatedAt: null }] }),
+      now: NOW,
+    }),
+  });
+  assert.equal(elements.overlay.dataset.style, 'text');
+  assert.equal(elements.overlay.hidden, false);
+  assert.equal(elements['points-current'].textContent, '135');
+  assert.equal(elements['points-target'].textContent, '100');
+  assert.equal(elements.score.attributes['aria-label'], '135 of 100 points');
+  assert.equal(elements['refresh-button'].hidden, true);
+
+  render({
+    kind: 'stale',
+    data: createProgressResult({ channel: 'somechannel', program: program(), now: NOW }),
+    canRefresh: true,
+  });
+  assert.equal(elements.overlay.hidden, false);
+  assert.equal(elements['refresh-button'].hidden, true);
 });
 
 test('renderer source omits live and level-specific display copy', () => {

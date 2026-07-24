@@ -42,6 +42,10 @@ const MESSAGE_STATES = {
   },
 };
 
+export function normalizeDisplayStyle(value) {
+  return value === 'text' ? 'text' : 'default';
+}
+
 export function formatUtcMonth(year, month) {
   return new Intl.DateTimeFormat('en', {
     month: 'long',
@@ -72,16 +76,20 @@ function formatGoalDistance(data) {
 }
 
 export function createDomRenderer(documentRoot = document, {
+  displayStyle = 'default',
   now = () => new Date(),
   scheduleRelativeUpdate = (callback, delay) => globalThis.setInterval(callback, delay),
   cancelRelativeUpdate = (timer) => globalThis.clearInterval(timer),
 } = {}) {
+  const style = normalizeDisplayStyle(displayStyle);
+  const isText = style === 'text';
   const element = (id) => documentRoot.getElementById(id);
   const elements = {
     overlay: element('overlay'),
     progressView: element('progress-view'),
     messageView: element('message-view'),
     monthLabel: element('month-label'),
+    score: element('score'),
     pointsCurrent: element('points-current'),
     pointsTarget: element('points-target'),
     progressRail: element('progress-rail'),
@@ -91,6 +99,8 @@ export function createDomRenderer(documentRoot = document, {
     messageBody: element('message-body'),
     refreshButton: element('refresh-button'),
   };
+  elements.overlay.dataset.style = style;
+  elements.overlay.hidden = isText;
   let fetchedAt = null;
   let relativeUpdateTimer = null;
 
@@ -113,24 +123,24 @@ export function createDomRenderer(documentRoot = document, {
   function render(state) {
     const hasProgress = ['success', 'completed', 'stale'].includes(state.kind);
     elements.overlay.dataset.state = state.kind;
+    elements.overlay.hidden = isText && !hasProgress;
     elements.progressView.hidden = !hasProgress;
     elements.messageView.hidden = hasProgress;
-    elements.refreshButton.hidden = !state.canRefresh;
+    elements.refreshButton.hidden = isText || !state.canRefresh;
 
     if (hasProgress) {
       const { data } = state;
       const displayedNow = Math.min(data.points, data.target);
+      const scoreLabel = `${formatPoints(data.points)} of ${formatPoints(data.target)} points`;
       elements.monthLabel.textContent = formatUtcMonth(data.year, data.month);
       elements.pointsCurrent.textContent = formatPoints(data.points);
       elements.pointsTarget.textContent = formatPoints(data.target);
+      if (isText) elements.score.setAttribute('aria-label', scoreLabel);
       elements.overlay.style.setProperty('--progress', `${data.visualPercentage}%`);
       elements.progressRail.setAttribute('aria-valuemin', '0');
       elements.progressRail.setAttribute('aria-valuemax', data.target);
       elements.progressRail.setAttribute('aria-valuenow', displayedNow);
-      elements.progressRail.setAttribute(
-        'aria-valuetext',
-        `${formatPoints(data.points)} of ${formatPoints(data.target)} points`,
-      );
+      elements.progressRail.setAttribute('aria-valuetext', scoreLabel);
       const fetchedAtChanged = fetchedAt !== data.fetchedAt;
       fetchedAt = data.fetchedAt;
       updateRelativeTime();
@@ -297,7 +307,10 @@ export function createOverlayController({
 }
 
 export function bootstrapOverlay(windowRoot = window, documentRoot = document) {
-  const render = createDomRenderer(documentRoot);
+  const params = new URLSearchParams(windowRoot.location.search);
+  const render = createDomRenderer(documentRoot, {
+    displayStyle: normalizeDisplayStyle(params.get('style')),
+  });
   let storage = null;
   try {
     storage = windowRoot.localStorage;
@@ -306,7 +319,7 @@ export function bootstrapOverlay(windowRoot = window, documentRoot = document) {
   }
 
   const controller = createOverlayController({
-    channel: new URLSearchParams(windowRoot.location.search).get('channel') ?? '',
+    channel: params.get('channel') ?? '',
     storage,
     render,
   });

@@ -27,6 +27,10 @@ test('widget markup keeps only the responsive progress composition', () => {
     html,
     /<div class="score-row">[\s\S]*?<span id="status-text" class="status-text"><\/span>\s*<\/div>\s*<div class="rail-wrap">/,
   );
-  assert.match(html, /<p class="score">/);
-  assert.doesNotMatch(html, /<p class="score"[^>]*aria-hidden/);
+  assert.match(html, /<p id="score" class="score">/);
+  assert.doesNotMatch(html, /<p[^>]*class="score"[^>]*aria-hidden/);
+});
+
+test('overlay starts hidden so text mode cannot flash the default loading card', () => {
+  assert.match(html, /<main id="overlay"[^>]*\bhidden>/);
 });

@@ -724,6 +724,70 @@ p {
   }
 }
 
+/* Text-only display */
+.overlay[data-style="text"] {
+  padding: 0;
+  place-items: start;
+}
+
+.overlay[data-style="text"] .overlay-card {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.overlay[data-style="text"] .overlay-card::before,
+.overlay[data-style="text"] .overlay-card::after,
+.overlay[data-style="text"] .header-row,
+.overlay[data-style="text"] .message-view,
+.overlay[data-style="text"] .footer-row,
+.overlay[data-style="text"] .status-text,
+.overlay[data-style="text"] .rail-wrap {
+  display: none;
+}
+
+.overlay[data-style="text"] .progress-view,
+.overlay[data-style="text"] .score-row {
+  display: block;
+  margin: 0;
+}
+
+.overlay[data-style="text"] .score {
+  display: flex;
+  align-items: baseline;
+  color: var(--plus-color-muted);
+  font-size: 14px;
+}
+
+.overlay[data-style="text"] .score strong {
+  color: var(--plus-color-text);
+  font-size: 42px;
+}
+
+.overlay[data-style="text"] .score-divider {
+  display: inline;
+  margin: 0 4px;
+}
+
+.overlay[data-style="text"] .score-target {
+  margin: 0;
+  color: #c2bacd;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+
+.overlay[data-style="text"] .score-target::before {
+  content: none;
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,

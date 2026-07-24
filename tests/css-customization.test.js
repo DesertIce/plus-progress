@@ -160,6 +160,35 @@ test('constrained modes preserve each ratio-specific progress treatment', () => 
   assert.match(portrait, /\.overlay-card::after\s*\{[^}]*height:\s*var\(--progress\)/s);
 });
 
+test('text display keeps only the score and restores the slash in every aspect ratio', () => {
+  const textDisplay = cssSection('/* Text-only display */', '/* Reduced motion */');
+
+  assert.match(
+    textDisplay,
+    /\.overlay\[data-style="text"\]\s*\{[^}]*padding:\s*0;[^}]*place-items:\s*start;/s,
+  );
+  assert.match(
+    textDisplay,
+    /\.overlay\[data-style="text"\] \.overlay-card\s*\{[^}]*border:\s*0;[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;/s,
+  );
+  assert.match(
+    textDisplay,
+    /\.header-row,[\s\S]*\.message-view,[\s\S]*\.footer-row,[\s\S]*\.status-text,[\s\S]*\.rail-wrap\s*\{[^}]*display:\s*none;/s,
+  );
+  assert.match(
+    textDisplay,
+    /\.overlay\[data-style="text"\] \.score\s*\{[^}]*display:\s*flex;/s,
+  );
+  assert.match(
+    textDisplay,
+    /\.overlay\[data-style="text"\] \.score-divider\s*\{[^}]*display:\s*inline;/s,
+  );
+  assert.match(
+    textDisplay,
+    /\.overlay\[data-style="text"\] \.score-target::before\s*\{[^}]*content:\s*none;/s,
+  );
+});
+
 test('README links to the OBS CSS customization guide', () => {
   assert.match(readme, /\[Customize the overlay with OBS CSS\]\(docs\/customizing-with-obs-css\.md\)/);
 });
@@ -201,6 +230,14 @@ test('guide documents all six responsive modes and their constrained thresholds'
 test('README recommends source presets for each primary ratio', () => {
   for (const preset of ['800 × 140', '300 × 300', '300 × 600']) {
     assert.match(readme, new RegExp(escapeRegex(preset)));
+  }
+});
+
+test('README and guide document the text-only URL and blank-state behavior', () => {
+  for (const document of [readme, guide]) {
+    assert.match(document, /[?&]style=text/);
+    assert.match(document, /52\s*\/\s*100/);
+    assert.match(document, /blank/i);
   }
 });
 

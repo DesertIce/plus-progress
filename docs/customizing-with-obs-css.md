@@ -59,6 +59,20 @@ ratios themselves belong to portrait and horizontal. Media-query thresholds
 cannot use custom properties. To change a breakpoint or a mode-specific rule,
 paste a later media query into OBS Custom CSS as shown in the examples.
 
+## Text-only mode
+
+Append `&style=text` to the Browser Source URL to bypass every responsive card
+layout:
+
+```text
+https://desertice.github.io/plus-progress/?channel=somechannel&style=text
+```
+
+The source displays only the current value and goal, such as `52 / 100`, on a
+transparent background. Loading and unavailable states remain completely
+blank. A valid cached value still appears, and progress above the goal remains
+uncapped.
+
 ## Custom properties
 
 Override these on `:root`. Values that describe a primary or constrained mode

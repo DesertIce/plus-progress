@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
-    <main id="overlay" class="overlay" data-state="loading" aria-live="polite">
+    <main id="overlay" class="overlay" data-state="loading" aria-live="polite" hidden>
       <section class="overlay-card" aria-label="Monthly goal progress">
         <header class="header-row">
           <p id="month-label" class="month-label">Current month</p>
@@ -17,7 +17,7 @@
 
         <div id="progress-view" class="progress-view" hidden>
           <div class="score-row">
-            <p class="score">
+            <p id="score" class="score">
               <strong id="points-current">0</strong>
               <span class="score-divider">/</span>
               <span id="points-target" class="score-target">0</span>
