@@ -10,6 +10,10 @@ export { hexToHsl, hslToHex } from './color-picker.js';
 const COLOR_KEYS = ['accent', 'background', 'text'];
 const PRESET_KEYS = ['font', 'surface', 'progress'];
 
+export function restoreThemeDefaults(controls) {
+  for (const key of COLOR_KEYS) controls[key].value = DEFAULT_THEME[key];
+}
+
 function themeParams(values) {
   const params = new URLSearchParams();
   for (const key of COLOR_KEYS) {
@@ -113,7 +117,12 @@ function bootstrapSettings(windowRoot = window, documentRoot = document) {
   form.addEventListener('input', render);
   form.addEventListener('change', render);
   form.addEventListener('submit', (event) => event.preventDefault());
-  form.addEventListener('reset', () => windowRoot.setTimeout(render, 0));
+  form.addEventListener('reset', () => {
+    windowRoot.setTimeout(() => {
+      restoreThemeDefaults(controls);
+      render();
+    }, 0);
+  });
   controls.surface.addEventListener('change', () => {
     if (controls.surface.value === 'light' && controls.text.value === DEFAULT_THEME.text) {
       controls.text.value = '#18131f';

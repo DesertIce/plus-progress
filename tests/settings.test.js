@@ -7,6 +7,7 @@ import {
   buildPreviewUrl,
   hexToHsl,
   hslToHex,
+  restoreThemeDefaults,
 } from '../site/settings/settings.js';
 
 const [html, previewHtml, settingsSource] = await Promise.all([
@@ -56,6 +57,25 @@ test('color mixer converts between canonical hex and HSL without losing color va
   assert.equal(
     hslToHex(currentAccent.hue, currentAccent.saturation, currentAccent.lightness),
     '#a970ff',
+  );
+});
+
+test('reset restores color controls after programmatic picker changes', () => {
+  const controls = {
+    accent: { value: '#00e5ff' },
+    background: { value: '#ffffff' },
+    text: { value: '#000000' },
+  };
+
+  restoreThemeDefaults(controls);
+
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(controls).map(([key, control]) => [key, control.value])),
+    {
+      accent: '#a970ff',
+      background: '#181521',
+      text: '#f7f5ff',
+    },
   );
 });
 
