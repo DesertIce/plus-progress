@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Overlay preview</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+  <body>
+    <main id="overlay" class="overlay" data-state="success" hidden>
+      <section class="overlay-card" aria-label="Sample monthly goal progress">
+        <header class="header-row">
+          <p class="month-label">Current month</p>
+        </header>
+        <div class="progress-view">
+          <div class="score-row">
+            <p class="score">
+              <strong>52</strong>
+              <span class="score-divider">/</span>
+              <span class="score-target">100</span>
+            </p>
+            <span class="status-text">48 points to goal</span>
+          </div>
+          <div class="rail-wrap">
+            <div class="progress-rail" role="progressbar" aria-label="Sample progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52">
+              <span class="progress-fill" aria-hidden="true"></span>
+              <span class="rail-ticks" aria-hidden="true"></span>
+              <span class="target-bracket" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+        <footer class="footer-row">
+          <span class="updated-text">Updated just now</span>
+        </footer>
+      </section>
+    </main>
+    <script type="module" src="./preview.js"></script>
+  </body>
+</html>

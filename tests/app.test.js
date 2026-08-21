@@ -256,11 +256,13 @@ test('only the text display style opts out of the default overlay', () => {
   assert.equal(app.normalizeDisplayStyle?.('unknown'), 'default');
 });
 
-test('bootstrap passes the text query style to the renderer', () => {
+test('bootstrap passes display and validated theme query options to the renderer', () => {
   const elements = rendererElements();
   const controller = app.bootstrapOverlay(
     {
-      location: { search: '?style=text' },
+      location: {
+        search: '?style=text&accent=%2300e5ff&background=%23071924&text=%23ffffff',
+      },
       localStorage: memoryStorage(),
       addEventListener() {},
     },
@@ -269,6 +271,24 @@ test('bootstrap passes the text query style to the renderer', () => {
 
   assert.equal(elements.overlay.dataset.style, 'text');
   assert.equal(elements.overlay.hidden, true);
+  assert.equal(elements.overlay.style.values['--plus-color-accent'], '#00e5ff');
+  assert.equal(elements.overlay.style.values['--plus-color-text'], '#ffffff');
+  assert.match(elements.overlay.style.values['--plus-card-background'], /#071924/);
+  controller.stop();
+});
+
+test('bootstrap ignores malformed theme query options', () => {
+  const elements = rendererElements();
+  const controller = app.bootstrapOverlay(
+    {
+      location: { search: '?accent=red&background=%23123&text=url(example)' },
+      localStorage: memoryStorage(),
+      addEventListener() {},
+    },
+    { getElementById: (id) => elements[id] },
+  );
+
+  assert.deepEqual(elements.overlay.style.values, {});
   controller.stop();
 });
 

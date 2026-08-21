@@ -27,9 +27,12 @@
   --plus-progress-track-border: 1px solid #655a73;
   --plus-progress-track-background: #09080da6;
   --plus-progress-fill-background: linear-gradient(90deg, #7644c2, var(--plus-color-accent) 72%, #c5a0ff);
+  --plus-portrait-progress-fill-background: linear-gradient(0deg, #7644c2, var(--plus-color-accent) 72%, #c5a0ff);
   --plus-progress-fill-completed-background: linear-gradient(90deg, #2da673, var(--plus-color-success));
+  --plus-progress-fill-completed-shadow: 0 0 12px color-mix(in srgb, var(--plus-color-success) 41%, transparent);
   --plus-progress-fill-shadow: 0 0 12px color-mix(in srgb, var(--plus-color-accent) 42%, transparent);
   --plus-progress-ticks: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #f5efff29 calc(10% - 1px) 10%);
+  --plus-portrait-progress-ticks: repeating-linear-gradient(0deg, transparent 0 calc(10% - 1px), #f5efff29 calc(10% - 1px) 10%);
   --plus-progress-transition:
     width 650ms cubic-bezier(0.22, 1, 0.36, 1),
     height 650ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -79,6 +82,7 @@ p {
   min-width: 0;
   min-height: 0;
   padding: var(--plus-overlay-padding);
+  font-family: var(--plus-font-family);
   place-items: start center;
 }
 
@@ -177,18 +181,18 @@ p {
 
 .score-divider {
   margin: 0 4px;
-  color: #776e84;
+  color: color-mix(in srgb, var(--plus-color-text) 46%, transparent);
 }
 
 .score-target {
-  color: #c2bacd;
+  color: var(--plus-color-muted);
 }
 
 .status-text {
   grid-column: 2;
   grid-row: 2;
   overflow: hidden;
-  color: #d8d1e3;
+  color: color-mix(in srgb, var(--plus-color-text) 84%, transparent);
   font-size: 8px;
   font-weight: 760;
   letter-spacing: 0.055em;
@@ -291,7 +295,7 @@ p {
 }
 
 .updated-text {
-  color: #a39cab;
+  color: var(--plus-color-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -320,8 +324,7 @@ p {
 
 .overlay[data-state="completed"] .progress-fill {
   background: var(--plus-progress-fill-completed-background);
-  box-shadow:
-    0 0 12px color-mix(in srgb, var(--plus-color-success) 41%, transparent);
+  box-shadow: var(--plus-progress-fill-completed-shadow);
 }
 
 .overlay[data-state="completed"] .target-bracket {
@@ -507,15 +510,11 @@ p {
     height: calc(var(--progress) - 2px);
     max-height: calc(100% - 2px);
     min-height: 0;
-    background: linear-gradient(0deg, #7644c2, var(--plus-color-accent) 72%, #c5a0ff);
+    background: var(--plus-portrait-progress-fill-background);
   }
 
   .rail-ticks {
-    background: repeating-linear-gradient(
-      0deg,
-      transparent 0 calc(10% - 1px),
-      #f5efff29 calc(10% - 1px) 10%
-    );
+    background: var(--plus-portrait-progress-ticks);
   }
 
   .target-bracket {
@@ -779,7 +778,7 @@ p {
 
 .overlay[data-style="text"] .score-target {
   margin: 0;
-  color: #c2bacd;
+  color: var(--plus-color-muted);
   font-size: 14px;
   letter-spacing: -0.02em;
 }

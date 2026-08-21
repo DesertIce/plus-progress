@@ -1,6 +1,8 @@
 # Twitch Plus Program Progress Overlay
 
-A compact, transparent progress overlay for the Twitch Plus Program. It runs as a static site in an OBS Browser Source, reads a broadcaster's publicly shared Plus goal directly from Twitch, and keeps the last valid monthly value visible when Twitch is temporarily unavailable.
+This transparent OBS overlay shows a broadcaster's publicly shared Twitch Plus
+Program goal. It runs as a static site and keeps the last valid monthly value
+visible when Twitch is temporarily unavailable.
 
 No Streamer.bot instance, backend, proxy, OAuth token, account, or secret is required.
 
@@ -31,10 +33,20 @@ All site assets use relative URLs, so GitHub project subpaths work without confi
 
 ## Add to OBS
 
+Build the Browser Source URL at:
+
+```text
+https://desertice.github.io/plus-progress/settings/
+```
+
+Enter the Twitch channel, choose the layout and branding, then select **Copy
+URL**. The button remains disabled until you enter a channel.
+
 1. In OBS, add a **Browser** source.
-2. Enter the GitHub Pages URL and append `?channel=<twitch-login>`.
-3. Choose a Browser Source preset from the table below.
-4. Leave custom CSS empty for the default appearance, or follow
+2. Paste the generated URL. To skip the settings page, use
+   `https://desertice.github.io/plus-progress/?channel=<twitch-login>`.
+3. Set the Browser Source resolution from the table below.
+4. Leave **Custom CSS** empty for the default appearance, or follow
    [Customize the overlay with OBS CSS](docs/customizing-with-obs-css.md) to
    apply a theme or adjust individual parts.
 
@@ -76,6 +88,31 @@ https://desertice.github.io/plus-progress/?channel=somechannel&style=text
 This mode displays only the current value and goal, such as `52 / 100`. It
 remains blank while loading and whenever no valid live or cached progress is
 available. Values above the goal remain uncapped, such as `115 / 100`.
+
+### URL branding
+
+The settings page writes only non-default choices to the URL. With the default
+controls selected, it adds only `channel`; text-only mode also adds
+`style=text`.
+
+| Parameter | Values | Default |
+| --- | --- | --- |
+| `accent` | Six-digit hex color; `#` optional | `#a970ff` |
+| `background` | Six-digit hex color; `#` optional | `#181521` |
+| `text` | Six-digit hex color; `#` optional | `#f7f5ff` |
+| `font` | `system`, `rounded`, `serif`, or `mono` | `system` |
+| `surface` | `dark`, `light`, or `transparent` | `dark` |
+| `progress` | `gradient`, `solid`, or `minimal` | `gradient` |
+
+To edit a URL by hand, append any parameter with `&`. Hex colors must use six
+digits. The leading `#` is optional; encode it as `%23` if you include it in a
+hand-written URL:
+
+```text
+https://desertice.github.io/plus-progress/?channel=somechannel&accent=00e5ff&surface=transparent&font=rounded
+```
+
+The overlay ignores unsupported values and keeps the default for that setting.
 
 ## Local preview
 

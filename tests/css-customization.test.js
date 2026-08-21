@@ -41,9 +41,12 @@ export const PUBLIC_CUSTOM_PROPERTIES = [
   '--plus-progress-track-border',
   '--plus-progress-track-background',
   '--plus-progress-fill-background',
+  '--plus-portrait-progress-fill-background',
   '--plus-progress-fill-completed-background',
+  '--plus-progress-fill-completed-shadow',
   '--plus-progress-fill-shadow',
   '--plus-progress-ticks',
+  '--plus-portrait-progress-ticks',
   '--plus-progress-transition',
   '--plus-constrained-progress-background',
   '--plus-constrained-progress-completed-background',
@@ -186,6 +189,10 @@ test('text display keeps only the score and restores the slash in every aspect r
   assert.match(
     textDisplay,
     /\.overlay\[data-style="text"\] \.score-target::before\s*\{[^}]*content:\s*none;/s,
+  );
+  assert.match(
+    textDisplay,
+    /\.overlay\[data-style="text"\] \.score-target\s*\{[^}]*color:\s*var\(--plus-color-muted\)/s,
   );
 });
 

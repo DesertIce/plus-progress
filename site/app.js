@@ -7,6 +7,7 @@ import {
   parseCache,
   serializeCache,
 } from './progress.js';
+import { applyTheme, readThemeParams } from './theme.js';
 
 const DEFAULT_REFRESH_INTERVAL = 600_000;
 const SAFE_ERROR_MESSAGE = 'Progress is temporarily unavailable. Try again shortly.';
@@ -308,6 +309,8 @@ export function createOverlayController({
 
 export function bootstrapOverlay(windowRoot = window, documentRoot = document) {
   const params = new URLSearchParams(windowRoot.location.search);
+  const overlay = documentRoot.getElementById('overlay');
+  applyTheme(overlay, readThemeParams(params));
   const render = createDomRenderer(documentRoot, {
     displayStyle: normalizeDisplayStyle(params.get('style')),
   });

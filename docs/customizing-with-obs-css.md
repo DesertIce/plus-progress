@@ -1,17 +1,22 @@
 # Customize the overlay with OBS CSS
 
-OBS Browser Sources can apply CSS after the overlay stylesheet without changing
-the deployed page. Open the Browser Source properties and paste overrides into
-the **Custom CSS** field.
+Use the [hosted settings
+page](https://desertice.github.io/plus-progress/settings/) for accent,
+background, text, typeface, surface, and progress style. It previews those
+choices and generates the Browser Source URL.
 
-This guide defines the customization hooks that the project is working toward
-as a stable CSS contract. Prefer the documented custom properties and classes.
-Element IDs, undeclared properties, generated pseudo-elements, and other
-stylesheet details remain internal and may change.
+Use OBS Custom CSS for changes the settings page does not expose. Open the
+Browser Source properties and paste the override into **Custom CSS**. If the URL
+sets the same option, remove that query parameter first; URL branding is applied
+as an inline style and takes precedence over normal OBS Custom CSS declarations.
+
+The custom properties and classes listed here are the supported CSS contract.
+Element IDs, unlisted properties, pseudo-elements, and other stylesheet details
+may change.
 
 ## Quick start
 
-Change the accent colors in every layout:
+Paste this into **Custom CSS** to change the accent colors in every layout:
 
 ```css
 :root {
@@ -27,9 +32,8 @@ properties and select **Refresh cache of current page**.
 
 ## Automatic responsive layouts
 
-The Browser Source viewport selects the composition automatically. The aspect
-ratio comes from the source width and height configured in OBS, not from its
-scaled size in the scene.
+The Browser Source width and height select the composition. Scaling the source
+as a scene item does not change its layout.
 
 | Mode | Automatic range | Primary presentation | Constrained fallback |
 | --- | --- | --- | --- |
@@ -52,17 +56,17 @@ points carry the meaning without turning the whole tile into a meter.
 
 Primary layouts show the UTC month and relative update age. Constrained layouts
 remove those two pieces of metadata before reducing the score and goal copy.
-Completed and stale progress still use their state-aware copy and colors.
+Completed progress uses the success copy and colors. Cached progress uses the
+stale copy and colors.
 
-The exact square query uses `751 / 1000` through `1332 / 1000` so the boundary
-ratios themselves belong to portrait and horizontal. Media-query thresholds
-cannot use custom properties. To change a breakpoint or a mode-specific rule,
-paste a later media query into OBS Custom CSS as shown in the examples.
+The square media query covers aspect ratios from `751 / 1000` through
+`1332 / 1000`; the exact `3 / 4` and `4 / 3` boundaries belong to portrait and
+horizontal. CSS does not allow custom properties in media-query thresholds. To
+change a breakpoint, add a later media query in OBS Custom CSS as shown below.
 
 ## Text-only mode
 
-Append `&style=text` to the Browser Source URL to bypass every responsive card
-layout:
+Append `&style=text` to show only the score and goal:
 
 ```text
 https://desertice.github.io/plus-progress/?channel=somechannel&style=text
@@ -75,8 +79,8 @@ uncapped.
 
 ## Custom properties
 
-Override these on `:root`. Values that describe a primary or constrained mode
-only take effect while that mode is active.
+Set these properties on `:root`. A mode-specific property takes effect only in
+that mode.
 
 | Property | Default | Purpose |
 | --- | --- | --- |
@@ -107,21 +111,24 @@ only take effect while that mode is active.
 | `--plus-progress-track-border` | `1px solid #655a73` | Complete ruler/spine border |
 | `--plus-progress-track-background` | `#09080da6` | Unfilled ruler/spine background |
 | `--plus-progress-fill-background` | `linear-gradient(90deg, #7644c2, var(--plus-color-accent) 72%, #c5a0ff)` | Active horizontal ruler fill |
+| `--plus-portrait-progress-fill-background` | `linear-gradient(0deg, #7644c2, var(--plus-color-accent) 72%, #c5a0ff)` | Active portrait spine fill |
 | `--plus-progress-fill-completed-background` | `linear-gradient(90deg, #2da673, var(--plus-color-success))` | Completed ruler/spine fill |
+| `--plus-progress-fill-completed-shadow` | `0 0 12px color-mix(in srgb, var(--plus-color-success) 41%, transparent)` | Completed ruler/spine glow |
 | `--plus-progress-fill-shadow` | `0 0 12px color-mix(in srgb, var(--plus-color-accent) 42%, transparent)` | Ruler/spine glow |
 | `--plus-progress-ticks` | `repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #f5efff29 calc(10% - 1px) 10%)` | Horizontal ruler ticks; use `none` to remove them |
+| `--plus-portrait-progress-ticks` | `repeating-linear-gradient(0deg, transparent 0 calc(10% - 1px), #f5efff29 calc(10% - 1px) 10%)` | Portrait spine ticks; use `none` to remove them |
 | `--plus-progress-transition` | `width 650ms cubic-bezier(0.22, 1, 0.36, 1), height 650ms cubic-bezier(0.22, 1, 0.36, 1)` | Rail and spatial-fill animation |
 | `--plus-constrained-progress-background` | `linear-gradient(135deg, #7341bdcc, #a970ff70)` | Constrained horizontal/portrait spatial fill |
 | `--plus-constrained-progress-completed-background` | `linear-gradient(135deg, #23805dcc, #73e6b170)` | Completed constrained spatial fill |
 | `--plus-constrained-progress-shadow` | `0 0 22px color-mix(in srgb, var(--plus-color-accent) 38%, transparent)` | Constrained spatial-fill glow |
 
-The live percentage is intentionally not a customization hook. JavaScript owns
-it so CSS themes cannot accidentally make the visual value disagree with the
-numeric score.
+JavaScript calculates the displayed percentage, so CSS cannot make the progress
+fill disagree with the numeric score.
 
 ## Element classes
 
-Use classes when a custom property does not cover visibility or structure.
+Use these classes to change visibility or structure when no custom property
+covers the change.
 
 ### Shell
 
@@ -198,9 +205,9 @@ For example:
 
 ## Examples
 
-Each example is independent. Combine only the declarations you want.
+Copy only the declarations you need; the examples do not depend on one another.
 
-### Change the complete color theme
+### Change the color theme
 
 ```css
 :root {
@@ -232,7 +239,7 @@ load remote fonts.
 }
 ```
 
-### Remove ruler ticks or the complete ruler
+### Remove ruler ticks or the ruler itself
 
 ```css
 :root {
@@ -240,7 +247,7 @@ load remote fonts.
 }
 ```
 
-To remove the horizontal ruler or portrait spine entirely:
+To remove the horizontal ruler or portrait spine:
 
 ```css
 .rail-wrap {
@@ -265,8 +272,7 @@ neutral.
 
 ### Keep metadata in a constrained square
 
-OBS Custom CSS loads after the shipped rules, so a matching media query can
-override an automatic mode:
+Add a matching media query to override the shipped constrained-square rule:
 
 ```css
 @media (min-aspect-ratio: 751 / 1000) and
