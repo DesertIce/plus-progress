@@ -2,7 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-import { buildOverlayUrl, buildPreviewUrl } from '../site/settings/settings.js';
+import {
+  buildOverlayUrl,
+  buildPreviewUrl,
+  hexToHsl,
+  hslToHex,
+} from '../site/settings/settings.js';
 
 const [html, previewHtml, settingsSource] = await Promise.all([
   readFile(new URL('../site/settings/index.html', import.meta.url), 'utf8'),
@@ -30,6 +35,28 @@ test('settings page exposes channel, layout, color, preview, and URL controls', 
   }
   assert.match(previewHtml, /\.\.\/styles\.css/);
   assert.match(previewHtml, /id="overlay"/);
+});
+
+test('settings page uses the in-page color mixer instead of native color dialogs', () => {
+  assert.doesNotMatch(html, /type="color"/);
+  assert.match(html, /id="color-editor"/);
+  assert.match(html, /id="color-hex"/);
+  assert.match(html, /id="color-hue"[^>]*type="range"/);
+  assert.match(html, /id="color-saturation"[^>]*type="range"/);
+  assert.match(html, /id="color-lightness"[^>]*type="range"/);
+  assert.equal((html.match(/data-color-key=/g) ?? []).length, 3);
+});
+
+test('color mixer converts between canonical hex and HSL without losing color values', () => {
+  assert.deepEqual(hexToHsl('#ff0000'), { hue: 0, saturation: 100, lightness: 50 });
+  assert.deepEqual(hexToHsl('00ff00'), { hue: 120, saturation: 100, lightness: 50 });
+  assert.equal(hslToHex(240, 100, 50), '#0000ff');
+
+  const currentAccent = hexToHsl('#a970ff');
+  assert.equal(
+    hslToHex(currentAccent.hue, currentAccent.saturation, currentAccent.lightness),
+    '#a970ff',
+  );
 });
 
 test('overlay URL builder works under a GitHub Pages project subpath', () => {

@@ -37,8 +37,7 @@ textarea {
 }
 
 button,
-select,
-input[type="color"] {
+select {
   cursor: pointer;
 }
 
@@ -251,27 +250,40 @@ h1 {
 
 .color-field {
   display: grid;
-  grid-template-columns: 34px 1fr;
-  gap: 7px 9px;
+  gap: 7px;
   min-width: 0;
   padding: 10px;
   border: 1px solid #3c3448;
   border-radius: 8px;
   background: #100d16a3;
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
 }
 
-.color-field > span {
-  grid-column: 1 / 3;
+.color-field.is-active {
+  border-color: #a970ff8c;
+  background: #a970ff0d;
+  box-shadow: inset 0 -2px 0 #a970ff70;
 }
 
-.color-field input {
+.color-trigger {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.color-swatch {
   width: 34px;
   height: 28px;
-  padding: 0;
-  overflow: hidden;
   border: 1px solid #ffffff24;
   border-radius: 5px;
-  background: transparent;
+  box-shadow: inset 0 1px 0 #ffffff24, 0 4px 12px #0000002e;
 }
 
 .color-field output {
@@ -281,6 +293,173 @@ h1 {
   font-family: ui-monospace, "Cascadia Mono", monospace;
   font-size: 9px;
   text-overflow: ellipsis;
+}
+
+.color-editor {
+  --picker-color: #a970ff;
+  --picker-hue: 270;
+  --picker-saturation: 100%;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 116px;
+  gap: 15px 18px;
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid #463b55;
+  border-radius: 9px 3px 9px 3px;
+  background:
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--picker-color) 16%, transparent), transparent 8rem),
+    #0d0b12c7;
+}
+
+.color-editor-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.color-editor-sample {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  border: 1px solid #ffffff30;
+  border-radius: 8px 2px 8px 2px;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--picker-color) 30%, transparent), inset 0 1px 0 #ffffff2e;
+}
+
+.color-editor-header p,
+.hex-control > span,
+.color-sliders label > span,
+.quick-colors > span {
+  color: #8f879d;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.color-editor-header h3 {
+  margin: 3px 0 0;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.hex-control {
+  display: grid;
+  gap: 6px;
+}
+
+#color-hex {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #4b4258;
+  border-radius: 6px;
+  outline: 0;
+  background: #09070d;
+  color: var(--ink);
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+#color-hex[aria-invalid="true"] {
+  border-color: #ff786f;
+  box-shadow: 0 0 0 3px #ff786f1f;
+}
+
+.color-sliders {
+  display: grid;
+  grid-column: 1 / 3;
+  gap: 11px;
+}
+
+.color-sliders label {
+  display: grid;
+  gap: 7px;
+}
+
+.color-sliders label > span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.color-sliders output {
+  color: #c7bfce;
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+}
+
+.color-sliders input[type="range"] {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  appearance: none;
+  border: 0;
+  outline: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 8px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+#color-hue {
+  background: linear-gradient(90deg, #ff3b3b, #fff23b, #3bff6a, #3be8ff, #483bff, #d83bff, #ff3b6a);
+}
+
+#color-saturation {
+  background: linear-gradient(90deg, hsl(var(--picker-hue), 0%, 50%), hsl(var(--picker-hue), 100%, 50%));
+}
+
+#color-lightness {
+  background: linear-gradient(90deg, #000, hsl(var(--picker-hue), var(--picker-saturation), 50%), #fff);
+}
+
+.color-sliders input[type="range"]::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  appearance: none;
+  border: 2px solid #f7f5ff;
+  border-radius: 50%;
+  background: var(--picker-color);
+  box-shadow: 0 1px 7px #000c;
+}
+
+.color-sliders input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #f7f5ff;
+  border-radius: 50%;
+  background: var(--picker-color);
+  box-shadow: 0 1px 7px #000c;
+}
+
+.quick-colors {
+  display: grid;
+  grid-column: 1 / 3;
+  gap: 8px;
+}
+
+.quick-colors > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.quick-colors button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #ffffff2e;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 0 #ffffff33, 0 3px 10px #0006;
+}
+
+.quick-colors button[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .select-grid {
@@ -396,7 +575,10 @@ select {
 
 #overlay-url:focus-visible,
 select:focus-visible,
-input[type="color"]:focus-visible,
+.color-trigger:focus-visible,
+#color-hex:focus-visible,
+.color-sliders input:focus-visible,
+.quick-colors button:focus-visible,
 .reset-button:focus-visible,
 .primary-action:focus-visible,
 .secondary-action:focus-visible {
@@ -501,7 +683,17 @@ input[type="color"]:focus-visible,
   }
 
   .color-field {
-    grid-template-columns: 38px 1fr;
+    padding: 11px;
+  }
+
+  .color-editor {
+    grid-template-columns: 1fr;
+  }
+
+  .hex-control,
+  .color-sliders,
+  .quick-colors {
+    grid-column: 1;
   }
 
   .preview-stage {

@@ -3,6 +3,9 @@ import {
   THEME_PRESETS,
   normalizeThemeColor,
 } from '../theme.js';
+import { setupColorMixer } from './color-picker.js';
+
+export { hexToHsl, hslToHex } from './color-picker.js';
 
 const COLOR_KEYS = ['accent', 'background', 'text'];
 const PRESET_KEYS = ['font', 'surface', 'progress'];
@@ -68,6 +71,7 @@ function bootstrapSettings(windowRoot = window, documentRoot = document) {
   const copyButton = element('copy-url');
   const copyStatus = element('copy-status');
   const form = element('settings-form');
+  const colorMixer = setupColorMixer({ documentRoot, windowRoot, controls });
 
   function values() {
     return {
@@ -102,6 +106,7 @@ function bootstrapSettings(windowRoot = window, documentRoot = document) {
       const label = documentRoot.querySelector(`[data-color-value="${key}"]`);
       label.textContent = current[key].toUpperCase();
     }
+    colorMixer.sync();
     copyStatus.textContent = '';
   }
 

@@ -50,22 +50,75 @@
             <span>Optional</span>
           </div>
           <div class="color-grid">
-            <label class="color-field" for="accent">
-              <span>Accent</span>
-              <input id="accent" name="accent" type="color" value="#a970ff">
-              <output data-color-value="accent">#A970FF</output>
-            </label>
-            <label class="color-field" for="background">
-              <span>Background</span>
-              <input id="background" name="background" type="color" value="#181521">
-              <output data-color-value="background">#181521</output>
-            </label>
-            <label class="color-field" for="text">
-              <span>Text</span>
-              <input id="text" name="text" type="color" value="#f7f5ff">
-              <output data-color-value="text">#F7F5FF</output>
-            </label>
+            <div class="color-field is-active">
+              <span id="accent-label">Accent</span>
+              <button class="color-trigger" type="button" data-color-key="accent" aria-labelledby="accent-label accent-value" aria-pressed="true">
+                <span class="color-swatch" data-color-swatch aria-hidden="true"></span>
+                <output id="accent-value" for="accent" data-color-value="accent">#A970FF</output>
+              </button>
+              <input id="accent" name="accent" type="hidden" value="#a970ff">
+            </div>
+            <div class="color-field">
+              <span id="background-label">Background</span>
+              <button class="color-trigger" type="button" data-color-key="background" aria-labelledby="background-label background-value" aria-pressed="false">
+                <span class="color-swatch" data-color-swatch aria-hidden="true"></span>
+                <output id="background-value" for="background" data-color-value="background">#181521</output>
+              </button>
+              <input id="background" name="background" type="hidden" value="#181521">
+            </div>
+            <div class="color-field">
+              <span id="text-label">Text</span>
+              <button class="color-trigger" type="button" data-color-key="text" aria-labelledby="text-label text-value" aria-pressed="false">
+                <span class="color-swatch" data-color-swatch aria-hidden="true"></span>
+                <output id="text-value" for="text" data-color-value="text">#F7F5FF</output>
+              </button>
+              <input id="text" name="text" type="hidden" value="#f7f5ff">
+            </div>
           </div>
+
+          <section id="color-editor" class="color-editor" aria-labelledby="color-editor-heading">
+            <header class="color-editor-header">
+              <span class="color-editor-sample" data-editor-sample aria-hidden="true"></span>
+              <div>
+                <p>Editing color</p>
+                <h3 id="color-editor-heading">Accent</h3>
+              </div>
+            </header>
+
+            <label class="hex-control" for="color-hex">
+              <span>Hex</span>
+              <input id="color-hex" type="text" value="#A970FF" maxlength="7" autocomplete="off" spellcheck="false" aria-describedby="color-help">
+            </label>
+
+            <div class="color-sliders">
+              <label for="color-hue">
+                <span>Hue <output id="color-hue-value" for="color-hue">270°</output></span>
+                <input id="color-hue" type="range" min="0" max="359" value="270">
+              </label>
+              <label for="color-saturation">
+                <span>Saturation <output id="color-saturation-value" for="color-saturation">100%</output></span>
+                <input id="color-saturation" type="range" min="0" max="100" value="100">
+              </label>
+              <label for="color-lightness">
+                <span>Lightness <output id="color-lightness-value" for="color-lightness">72%</output></span>
+                <input id="color-lightness" type="range" min="0" max="100" value="72">
+              </label>
+            </div>
+
+            <div class="quick-colors">
+              <span>Quick colors</span>
+              <div role="group" aria-label="Quick colors">
+                <button type="button" data-preset-color="#a970ff" aria-label="Twitch violet"></button>
+                <button type="button" data-preset-color="#00e5ff" aria-label="Electric cyan"></button>
+                <button type="button" data-preset-color="#ff4f8b" aria-label="Hot pink"></button>
+                <button type="button" data-preset-color="#ffb36b" aria-label="Warm amber"></button>
+                <button type="button" data-preset-color="#73e6b1" aria-label="Mint green"></button>
+                <button type="button" data-preset-color="#f7f5ff" aria-label="Soft white"></button>
+                <button type="button" data-preset-color="#181521" aria-label="Deep ink"></button>
+              </div>
+            </div>
+            <p id="color-help" class="sr-only">Enter six hexadecimal digits, with or without a leading number sign.</p>
+          </section>
 
           <div class="select-grid">
             <label for="font">Typeface
