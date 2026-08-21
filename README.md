@@ -202,4 +202,4 @@ If Twitch changes its private web API, update that module and its mocked tests f
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](LICENSE).
