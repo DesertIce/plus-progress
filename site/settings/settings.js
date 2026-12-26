@@ -90,10 +90,20 @@ function bootstrapSettings(windowRoot = window, documentRoot = document) {
     };
   }
 
-  function render() {
+  let previewTimer;
+  function updatePreview(current = values()) {
+    previewTimer = undefined;
+    const previewUrl = buildPreviewUrl(windowRoot.location.href, current);
+    if (preview.src !== previewUrl) preview.src = previewUrl;
+  }
+
+  function render(event) {
+    const isSlider = event?.target.type === 'range';
+    windowRoot.clearTimeout(previewTimer);
+    if (isSlider && event.type === 'change') return updatePreview();
+
     const current = values();
     const overlayUrl = buildOverlayUrl(windowRoot.location.href, current);
-    const previewUrl = buildPreviewUrl(windowRoot.location.href, current);
     const hasChannel = new URL(overlayUrl).searchParams.has('channel');
     output.value = overlayUrl;
     copyButton.disabled = !hasChannel;
@@ -105,7 +115,8 @@ function bootstrapSettings(windowRoot = window, documentRoot = document) {
       openOverlay.setAttribute('aria-disabled', 'true');
       openOverlay.tabIndex = -1;
     }
-    if (preview.src !== previewUrl) preview.src = previewUrl;
+    if (isSlider) previewTimer = windowRoot.setTimeout(updatePreview, 100);
+    else updatePreview(current);
     for (const key of COLOR_KEYS) {
       const label = documentRoot.querySelector(`[data-color-value="${key}"]`);
       label.textContent = current[key].toUpperCase();
@@ -118,6 +129,7 @@ function bootstrapSettings(windowRoot = window, documentRoot = document) {
   form.addEventListener('change', render);
   form.addEventListener('submit', (event) => event.preventDefault());
   form.addEventListener('reset', () => {
+    windowRoot.clearTimeout(previewTimer);
     windowRoot.setTimeout(() => {
       restoreThemeDefaults(controls);
       render();

@@ -127,9 +127,10 @@ export function setupColorMixer({ documentRoot, windowRoot, controls }) {
     }
   }
 
-  function commit(hex, { preserveSliders = false } = {}) {
-    preserveEditorState = preserveSliders;
+  function commit(hex, { fromSlider = false } = {}) {
+    preserveEditorState = fromSlider;
     controls[activeKey].value = hex;
+    if (fromSlider) return; // The range input already bubbles to the form.
     controls[activeKey].dispatchEvent(new windowRoot.Event('input', { bubbles: true }));
   }
 
@@ -144,10 +145,9 @@ export function setupColorMixer({ documentRoot, windowRoot, controls }) {
     input.addEventListener('input', () => {
       commit(
         hslToHex(hueInput.value, saturationInput.value, lightnessInput.value),
-        { preserveSliders: true },
+        { fromSlider: true },
       );
     });
-    input.addEventListener('change', (event) => event.stopPropagation());
   }
 
   hexInput.addEventListener('input', (event) => {
