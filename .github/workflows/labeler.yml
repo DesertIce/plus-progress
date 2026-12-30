@@ -1,16 +1,8 @@
 name: Label pull requests
 
 on:
-  workflow_run:
-    workflows: [Request PR labels]
-    types: [completed]
-  # A conflict or CI skip can prevent the pull_request signal from running.
-  workflow_dispatch:
-    inputs:
-      pr_number:
-        description: Open pull request number
-        required: true
-        type: number
+  pull_request_target:
+    types: [opened, reopened, synchronize]
 
 permissions:
   contents: read
@@ -19,61 +11,14 @@ permissions:
 
 jobs:
   labeler:
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
-      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
-      # Use only repository metadata. Never check out PR code or read artifacts.
-      - name: Select open pull requests and check file counts
-        id: prs
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ inputs.pr_number }}
-        shell: bash
+      - name: Reject incomplete file lists
+        if: github.event.pull_request.changed_files > 3000
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
-            numbers="$PR_NUMBER"
-          else
-            # Fork runs can have an empty pull_requests list.
-            numbers=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" |
-              jq -r --slurpfile event "$GITHUB_EVENT_PATH" '
-                $event[0].workflow_run as $run |
-                .[] | select($run.head_repository.id != null and
-                             .head.repo.id == $run.head_repository.id and
-                             .head.ref == $run.head_branch and
-                             .head.sha == $run.head_sha) | .number')
-          fi
-          [[ -n "$numbers" ]] || exit 0
+          echo "::error::GitHub lists at most 3,000 changed files. Label this PR manually."
+          exit 1
 
-          matched=()
-          oversized=false
-          while read -r number; do
-            pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number")
-            [[ $(jq -r '.state' <<< "$pr") == open ]] || continue
-            if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
-              [[ $(jq -r '.head.sha' <<< "$pr") == "$(jq -r '.workflow_run.head_sha' "$GITHUB_EVENT_PATH")" ]] || continue
-            fi
-            count=$(jq -er '.changed_files | numbers' <<< "$pr")
-            if (( count > 3000 )); then
-              echo "::error::PR #$number exceeds GitHub's 3,000-file limit. Label it manually."
-              oversized=true
-              continue
-            fi
-            matched+=("$number")
-          done <<< "$numbers"
-          echo "oversized=$oversized" >> "$GITHUB_OUTPUT"
-          if (( ${#matched[@]} )); then
-            printf '%s\n' 'numbers<<EOF' "${matched[@]}" 'EOF' >> "$GITHUB_OUTPUT"
-          fi
-
+      # Read the trusted configuration via the API without checking out PR code.
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
-        if: steps.prs.outputs.numbers != ''
-        with:
-          pr-number: ${{ steps.prs.outputs.numbers }}
-
-      - name: Fail after labeling eligible PRs if any exceeded the file limit
-        if: steps.prs.outputs.oversized == 'true'
-        run: exit 1
