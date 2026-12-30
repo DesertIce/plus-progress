@@ -6,8 +6,9 @@ on:
     types: [completed]
 
 permissions:
-  pull-requests: read
-  issues: write
+  contents: read
+  pull-requests: write
+  issues: write # Create missing labels.
 
 jobs:
   labeler:
@@ -15,53 +16,27 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
-      # Use only API metadata. Never check out or execute the PR branch here.
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      # Fork runs can have an empty pull_requests list. Only pass live, matching
+      # PR numbers to the labeler. Never check out code or read PR artifacts.
+      - name: Find pull requests for this head
+        id: prs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          {
+            echo 'numbers<<EOF'
+            gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" |
+              jq -r --slurpfile event "$GITHUB_EVENT_PATH" '
+                $event[0].workflow_run as $run |
+                .[] | select($run.head_repository.id != null and
+                             .head.repo.id == $run.head_repository.id and
+                             .head.ref == $run.head_branch and
+                             .head.sha == $run.head_sha) | .number'
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        if: steps.prs.outputs.numbers != ''
         with:
-          script: |
-            const rules = {
-              'ci': /^(\.github\/(workflows|actions)\/)/,
-              'documentation': /^([^\/]+\.md$|docs\/)/,
-              'dependencies': /^package\.json$/,
-              'tests': /^tests\//,
-              'overlay': /^site\/[^\/]+$/,
-              'settings': /^site\/settings\//
-            }
-
-            const { repo, payload: { workflow_run: run } } = context
-            // Fork runs can have an empty pull_requests list. Match live PR metadata
-            // instead of trusting a PR number or an artifact supplied by the branch.
-            if (!run.head_repository) return
-            const pulls = await github.paginate(github.rest.pulls.list, {
-              ...repo, state: 'open', per_page: 100
-            })
-            for (const { head, number } of pulls) {
-              if (head.repo?.id !== run.head_repository.id ||
-                  head.ref !== run.head_branch || head.sha !== run.head_sha) continue
-
-              const files = await github.paginate(github.rest.pulls.listFiles, {
-                ...repo, pull_number: number, per_page: 100
-              })
-              const labels = Object.keys(rules).filter(label =>
-                files.some(({ filename, previous_filename }) =>
-                  rules[label].test(filename) || (previous_filename && rules[label].test(previous_filename))
-                )
-              )
-              if (!labels.length) continue
-
-              const existing = await github.paginate(github.rest.issues.listLabelsForRepo, {
-                ...repo, per_page: 100
-              })
-              for (const name of labels) {
-                if (existing.some(label => label.name.toLowerCase() === name)) continue
-                try {
-                  await github.rest.issues.createLabel({ ...repo, name, color: 'c5def5' })
-                } catch (error) {
-                  // Another PR may have created this label in the meantime.
-                  if (!error.response?.data?.errors?.some(e => e.code === 'already_exists')) throw error
-                }
-              }
-
-              // Add only. Replacing the full list could discard a concurrent manual label.
-              await github.rest.issues.addLabels({ ...repo, issue_number: number, labels })
-            }
+          pr-number: ${{ steps.prs.outputs.numbers }}
