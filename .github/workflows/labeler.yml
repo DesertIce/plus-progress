@@ -49,6 +49,7 @@ jobs:
           [[ -n "$numbers" ]] || exit 0
 
           matched=()
+          oversized=false
           while read -r number; do
             pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number")
             [[ $(jq -r '.state' <<< "$pr") == open ]] || continue
@@ -58,10 +59,12 @@ jobs:
             count=$(jq -er '.changed_files | numbers' <<< "$pr")
             if (( count > 3000 )); then
               echo "::error::PR #$number exceeds GitHub's 3,000-file limit. Label it manually."
-              exit 1
+              oversized=true
+              continue
             fi
             matched+=("$number")
           done <<< "$numbers"
+          echo "oversized=$oversized" >> "$GITHUB_OUTPUT"
           if (( ${#matched[@]} )); then
             printf '%s\n' 'numbers<<EOF' "${matched[@]}" 'EOF' >> "$GITHUB_OUTPUT"
           fi
@@ -70,3 +73,7 @@ jobs:
         if: steps.prs.outputs.numbers != ''
         with:
           pr-number: ${{ steps.prs.outputs.numbers }}
+
+      - name: Fail after labeling eligible PRs if any exceeded the file limit
+        if: steps.prs.outputs.oversized == 'true'
+        run: exit 1
