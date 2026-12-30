@@ -1,0 +1,15 @@
+name: Request PR labels
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  request:
+    runs-on: ubuntu-slim
+    timeout-minutes: 2
+    steps:
+      # Leave all writes to the default branch workflow, including for forks.
+      - run: echo "Requesting path labels"
